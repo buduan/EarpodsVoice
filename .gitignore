@@ -1,0 +1,36 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Swift Package Manager & Xcode
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+*.xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Build artifacts
+dist/
+
+# Local tools & editors
+.workbuddy/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Signing & local secrets
+*.p12
+*.cer
+*.mobileprovision
+.env
+.env.local

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Layer 2 (Back Foreground): Drawn horizontal line directly underneath the EarPod writing tip -->
+  <path d="M 268 784
+           C 292 781.5, 380 780, 520 780
+           C 660 780, 742 782, 766 785
+           C 778 786.5, 778 803.5, 766 805
+           C 742 808, 660 809, 520 809
+           C 380 809, 292 807.5, 268 805
+           C 255 803.5, 255 785.5, 268 784
+           Z"
+        fill="#FFFFFF"/>
+</svg>

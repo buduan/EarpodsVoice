@@ -11,7 +11,7 @@ enum TextInserter {
         let processor = TextPostProcessor(trimTrailingPunctuation: settings.trimTrailingPunctuation)
         let text = processor.process(rawText)
         guard !text.isEmpty else {
-            DiagnosticsLog.shared.info("识别结果为空，未执行文本插入")
+            DiagnosticsLog.shared.info(L10n("error.emptyInsertionText"))
             return
         }
 
@@ -20,7 +20,7 @@ enum TextInserter {
             await insertByPaste(text, restoreDelayMs: settings.clipboardRestoreDelayMs)
         case .accessibility:
             if !insertByAccessibility(text) {
-                DiagnosticsLog.shared.info("辅助功能直接写入未生效，回退为剪贴板粘贴")
+                DiagnosticsLog.shared.info(L10n("error.accessibilityWriteFallback"))
                 await insertByPaste(text, restoreDelayMs: settings.clipboardRestoreDelayMs)
             }
         case .typing:
@@ -32,7 +32,7 @@ enum TextInserter {
             KeySimulator.pressReturn()
         }
 
-        DiagnosticsLog.shared.info("已输出文本（\(text.count) 字）")
+        DiagnosticsLog.shared.info(L10n("error.insertedText", ["count": "\(text.count)"]))
     }
 
     // MARK: - 方式 1：剪贴板粘贴 + 恢复原剪贴板

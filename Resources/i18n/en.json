@@ -126,7 +126,14 @@
     "grantAccessibility": "⚠️ Grant Accessibility Permission…",
     "preferences": "Settings…",
     "diagnostics": "Diagnostics Log…",
-    "quit": "Quit EarpodsVoice"
+    "quit": "Quit EarpodsVoice",
+    "edit": "Edit",
+    "undo": "Undo",
+    "redo": "Redo",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select All"
   },
   "hud": {
     "listening": "Listening…",
@@ -177,7 +184,9 @@
       "showHUDDetail": "Display a floating status capsule and live text preview at the bottom of the screen while recording and recognizing.",
       "playSounds": "Play start / stop sounds",
       "language": "Interface language",
-      "languageSystem": "Follow system"
+      "languageSystem": "Follow system",
+      "sectionLanguage": "Language",
+      "languageDetail": "Switch the interface language. Choose \"Follow system\" to match your macOS language automatically."
     },
     "recognition": {
       "sectionCurrentEngine": "Current recognition engine",
@@ -382,5 +391,14 @@
     "inputKeyUp": "Release",
     "inputTimer": "Timer {name}",
     "injectMediaKeyClick": "Injecting {key} click"
+  },
+  "keyRecorder": {
+    "pressKeyPrompt": "Press a key (Esc to cancel)…",
+    "commonKeys": "Common Keys",
+    "fnKey": "fn (Globe / Function)",
+    "leftControl": "Left Control (⌃)",
+    "rightControl": "Right Control (⌃)",
+    "leftOption": "Left Option (⌥)",
+    "rightOption": "Right Option (⌥)"
   }
 }

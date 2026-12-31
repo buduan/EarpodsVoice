@@ -5,6 +5,7 @@ import SwiftUI
 /// 支持录制普通组合键与「单独一个修饰键」（如 fn、左 Control、右 Option）的快捷键录制器。
 struct KeyComboRecorder: View {
     @Binding var combo: KeyCombo
+    @ObservedObject private var i18n = I18n.shared
     @State private var isRecording = false
     @State private var monitor: Any?
     @State private var pendingSoloModifierKeyCode: UInt16?
@@ -23,27 +24,27 @@ struct KeyComboRecorder: View {
                     Image(systemName: isRecording ? "record.circle.fill" : "keyboard")
                         .foregroundStyle(isRecording ? Color.red : Color.secondary)
                         .symbolEffect(.pulse, isActive: isRecording)
-                    Text(isRecording ? "请按下按键（Esc 取消）…" : combo.displayString)
+                    Text(isRecording ? i18n.localize("keyRecorder.pressKeyPrompt") : combo.displayString)
                         .font(.system(.body, design: .rounded).weight(.medium))
                 }
             }
             .buttonStyle(.bordered)
             .tint(isRecording ? .red : nil)
 
-            Menu("常用按键") {
-                Button("fn（地球仪 / 功能键）") {
+            Menu(i18n.localize("keyRecorder.commonKeys")) {
+                Button(i18n.localize("keyRecorder.fnKey")) {
                     combo = KeyCombo(keyCode: KeyCombo.Key.function)
                 }
-                Button("左 Control (⌃)") {
+                Button(i18n.localize("keyRecorder.leftControl")) {
                     combo = KeyCombo(keyCode: KeyCombo.Key.control)
                 }
-                Button("右 Control (⌃)") {
+                Button(i18n.localize("keyRecorder.rightControl")) {
                     combo = KeyCombo(keyCode: KeyCombo.Key.rightControl)
                 }
-                Button("左 Option (⌥)") {
+                Button(i18n.localize("keyRecorder.leftOption")) {
                     combo = KeyCombo(keyCode: KeyCombo.Key.option)
                 }
-                Button("右 Option (⌥)") {
+                Button(i18n.localize("keyRecorder.rightOption")) {
                     combo = KeyCombo(keyCode: KeyCombo.Key.rightOption)
                 }
                 Divider()

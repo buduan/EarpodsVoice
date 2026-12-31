@@ -56,7 +56,7 @@ struct KeyComboTests {
         let ro = KeyCombo(keyCode: KeyCombo.Key.rightOption)
         #expect(ro.flagsWhenPressed & ModifierMask.option != 0)
         #expect(ro.flagsWhenPressed & ModifierMask.deviceRightOption != 0)
-        #expect(ro.displayString == "右⌥")
+        #expect(ro.displayString == L10n("keyCombo.rightOption"))
     }
 
     @Test func regularCombo() {

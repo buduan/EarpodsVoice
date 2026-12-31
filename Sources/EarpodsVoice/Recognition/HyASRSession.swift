@@ -31,11 +31,11 @@ final class HyRealtimeWSASRSession: RecognitionSession {
 
         var errorDescription: String? {
             switch self {
-            case .missingAudio: return "未获取到麦克风音频流"
-            case .converterUnavailable: return "无法初始化 16kHz PCM 转换器"
-            case .invalidURL(let u): return "Hy ASR 流式接口地址无效：\(u)"
-            case .missingAPIKey: return "请先在语音识别设置中配置 Hy ASR 密钥"
-            case .serverError(let msg): return "Hy ASR 服务错误：\(msg)"
+            case .missingAudio: return L10n("error.noMicrophoneAudio")
+            case .converterUnavailable: return L10n("error.cannotInitPCM16k")
+            case .invalidURL(let u): return L10n("error.hyStreamingInvalidURL", ["url": u])
+            case .missingAPIKey: return L10n("error.hyMissingCredentials")
+            case .serverError(let msg): return L10n("error.hyServiceError", ["message": msg])
             }
         }
     }
@@ -80,10 +80,10 @@ final class HyRealtimeWSASRSession: RecognitionSession {
 
         // 2. 构造握手请求（原生 HMAC-SHA1 URL 签名 或 自定义网关 Bearer Key）
         let request = try buildHandshakeRequest()
-        events.onStatusNote("正在连接 Hy ASR 3.0 流式服务…")
+        events.onStatusNote(L10n("status.connectingHyStreaming"))
         try await ws.connect(request: request)
-        events.onStatusNote("正在聆听（Hy ASR 3.0 流式）…")
-        DiagnosticsLog.shared.info("Hy ASR 3.0 WebSocket 已连接：\(request.url?.host ?? "")")
+        events.onStatusNote(L10n("status.listeningHyStreaming"))
+        DiagnosticsLog.shared.info(L10n("status.hyStreamingConnected", ["host": request.url?.host ?? ""]))
 
         // 3. 启动下行接收循环，实时刷新 HUD
         let wsConn = self.ws
@@ -226,12 +226,12 @@ final class HyOneShotASRSession: RecognitionSession {
 
         var errorDescription: String? {
             switch self {
-            case .missingAudio: return "未获取到麦克风音频流"
-            case .converterUnavailable: return "无法初始化 16kHz PCM 转换器"
-            case .invalidURL(let u): return "Hy ASR 一次识别地址无效：\(u)"
-            case .missingAPIKey: return "请先在语音识别设置中配置 Hy ASR 密钥"
+            case .missingAudio: return L10n("error.noMicrophoneAudio")
+            case .converterUnavailable: return L10n("error.cannotInitPCM16k")
+            case .invalidURL(let u): return L10n("error.hyOneShotInvalidURL", ["url": u])
+            case .missingAPIKey: return L10n("error.hyMissingCredentials")
             case .httpError(let code, let msg):
-                return msg.isEmpty ? "Hy ASR 请求失败（HTTP \(code)）" : "Hy ASR 错误（HTTP \(code)）：\(msg)"
+                return msg.isEmpty ? L10n("error.hyHTTPFailed", ["code": "\(code)"]) : L10n("error.hyHTTPError", ["code": "\(code)", "message": msg])
             }
         }
     }
@@ -285,7 +285,7 @@ final class HyOneShotASRSession: RecognitionSession {
             throw SessionError.invalidURL(rawURL)
         }
 
-        events.onStatusNote("正在请求 Hy ASR 3.0 识别…")
+        events.onStatusNote(L10n("status.requestingHyOneShot"))
         let wavData = WAVEncoder.encode(pcm16: pcmBytes, sampleRate: 16_000, channels: 1)
         let model = cfg.oneShotModel.trimmingCharacters(in: .whitespacesAndNewlines)
 

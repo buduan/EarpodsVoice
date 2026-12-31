@@ -57,10 +57,10 @@ final class WhisperRealtimeWSSession: RecognitionSession {
 
         var errorDescription: String? {
             switch self {
-            case .missingAudio: return "未获取到麦克风音频流"
-            case .invalidURL(let u): return "流式 WebSocket 地址无效：\(u)"
-            case .converterUnavailable: return "无法初始化 24kHz PCM16 音频转换器"
-            case .serverError(let msg): return "Realtime 流式服务错误：\(msg)"
+            case .missingAudio: return L10n("error.noMicrophoneAudio")
+            case .invalidURL(let u): return L10n("error.whisperStreamingInvalidURL", ["url": u])
+            case .converterUnavailable: return L10n("error.cannotInitPCM24k")
+            case .serverError(let msg): return L10n("error.realtimeServiceError", ["message": msg])
             }
         }
     }
@@ -134,7 +134,7 @@ final class WhisperRealtimeWSSession: RecognitionSession {
         }
         request.setValue("realtime=v1", forHTTPHeaderField: "OpenAI-Beta")
 
-        events.onStatusNote("正在连接 \(providerLabel) 流式服务…")
+        events.onStatusNote(L10n("status.connectingProviderStreaming", ["provider": providerLabel]))
         try await ws.connect(request: request)
 
         let model = endpointConfig.streamingModel.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -176,7 +176,7 @@ final class WhisperRealtimeWSSession: RecognitionSession {
             ]
         }
         try await ws.sendJSON(updatePayload)
-        events.onStatusNote("正在聆听（\(providerLabel) 流式）…")
+        events.onStatusNote(L10n("status.listeningProviderStreaming", ["provider": providerLabel]))
 
         let wsConn = self.ws
         receiveTask = Task { @MainActor [weak self] in
@@ -290,11 +290,11 @@ final class WhisperMultipartSession: RecognitionSession {
 
         var errorDescription: String? {
             switch self {
-            case .missingAudio: return "未获取到麦克风音频流"
-            case .invalidEndpoint(let url): return "API 地址无效：\(url)"
-            case .converterUnavailable: return "无法初始化 16kHz PCM 音频转换器"
+            case .missingAudio: return L10n("error.noMicrophoneAudio")
+            case .invalidEndpoint(let url): return L10n("error.whisperInvalidURL", ["url": url])
+            case .converterUnavailable: return L10n("error.cannotInitPCM16k")
             case .httpError(let code, let detail):
-                return detail.isEmpty ? "接口请求失败（HTTP \(code)）" : "接口返回错误（HTTP \(code)）：\(detail)"
+                return detail.isEmpty ? L10n("error.httpFailed", ["code": "\(code)"]) : L10n("error.httpError", ["code": "\(code)", "detail": detail])
             }
         }
     }
@@ -363,7 +363,7 @@ final class WhisperMultipartSession: RecognitionSession {
         let model = (streamSSE ? endpointConfig.streamingModel : endpointConfig.oneShotModel)
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
-        events.onStatusNote("正在请求 \(providerLabel) 识别…")
+        events.onStatusNote(L10n("status.requestingProvider", ["provider": providerLabel]))
 
         let wavData = WAVEncoder.encode(pcm16: pcmBytes, sampleRate: 16_000, channels: 1)
         var form = MultipartFormData()

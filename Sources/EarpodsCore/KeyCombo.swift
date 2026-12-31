@@ -126,6 +126,17 @@ public struct KeyCombo: Codable, Equatable, Hashable, Sendable {
     }
 
     public static func keyName(for keyCode: UInt16) -> String {
+        switch keyCode {
+        case Key.command: return L10n("keyCombo.leftCommand")
+        case Key.rightCommand: return L10n("keyCombo.rightCommand")
+        case Key.shift: return L10n("keyCombo.leftShift")
+        case Key.rightShift: return L10n("keyCombo.rightShift")
+        case Key.option: return L10n("keyCombo.leftOption")
+        case Key.rightOption: return L10n("keyCombo.rightOption")
+        case Key.control: return L10n("keyCombo.leftControl")
+        case Key.rightControl: return L10n("keyCombo.rightControl")
+        default: break
+        }
         if let name = specialKeyNames[keyCode] { return name }
         if let name = ansiKeyNames[keyCode] { return name }
         return "Key#\(keyCode)"
@@ -137,14 +148,6 @@ public struct KeyCombo: Codable, Equatable, Hashable, Sendable {
         Key.space: "Space",
         Key.delete: "⌫",
         Key.escape: "Esc",
-        Key.command: "左⌘",
-        Key.rightCommand: "右⌘",
-        Key.shift: "左⇧",
-        Key.rightShift: "右⇧",
-        Key.option: "左⌥",
-        Key.rightOption: "右⌥",
-        Key.control: "左⌃",
-        Key.rightControl: "右⌃",
         Key.function: "fn",
         Key.capsLock: "⇪",
         117: "⌦", 115: "Home", 119: "End", 116: "PgUp", 121: "PgDn",

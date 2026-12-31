@@ -25,7 +25,7 @@ final class InputMethodSession: RecognitionSession {
             if current != settings.inputSourceID {
                 previousInputSourceID = current
                 if InputSourceManager.select(id: settings.inputSourceID) {
-                    DiagnosticsLog.shared.info("已切换至输入法：\(settings.inputSourceID)")
+                    DiagnosticsLog.shared.info(L10n("status.switchedInputSource", ["source": settings.inputSourceID]))
                     let waitMs = max(0, settings.startDelayMs)
                     if waitMs > 0 {
                         try? await Task.sleep(nanoseconds: UInt64(waitMs) * 1_000_000)
@@ -41,14 +41,14 @@ final class InputMethodSession: RecognitionSession {
             KeySimulator.keyDown(settings.trigger)
             isHoldingKey = true
             isStarted = true
-            events.onStatusNote("已按住 \(settings.trigger.displayString)（输入法语音）")
-            DiagnosticsLog.shared.event("输入法绑定：按下 \(settings.trigger.displayString)")
+            events.onStatusNote(L10n("status.imeHoldingKey", ["combo": settings.trigger.displayString]))
+            DiagnosticsLog.shared.event(L10n("status.imePressKey", ["combo": settings.trigger.displayString]))
         case .toggle:
             let interval = Double(max(20, settings.tapIntervalMs)) / 1000.0
             await KeySimulator.tap(settings.trigger, count: settings.tapCount, interval: interval)
             isStarted = true
-            events.onStatusNote("已触发 \(settings.trigger.displayString) ×\(max(1, settings.tapCount))（输入法语音）")
-            DiagnosticsLog.shared.event("输入法绑定：点击 \(settings.trigger.displayString) ×\(max(1, settings.tapCount))")
+            events.onStatusNote(L10n("status.imeTappedKey", ["combo": settings.trigger.displayString, "count": "\(max(1, settings.tapCount))"]))
+            DiagnosticsLog.shared.event(L10n("status.imeTapCount", ["combo": settings.trigger.displayString, "count": "\(max(1, settings.tapCount))"]))
         }
     }
 
@@ -62,7 +62,7 @@ final class InputMethodSession: RecognitionSession {
         if isHoldingKey {
             KeySimulator.keyUp(settings.trigger)
             isHoldingKey = false
-            DiagnosticsLog.shared.event("输入法绑定（取消）：松开 \(settings.trigger.displayString)")
+            DiagnosticsLog.shared.event(L10n("status.imeCancelRelease", ["combo": settings.trigger.displayString]))
         } else if isStarted, settings.mode == .toggle {
             let trigger = settings.trigger
             let count = settings.tapCount
@@ -83,12 +83,12 @@ final class InputMethodSession: RecognitionSession {
             if isHoldingKey {
                 KeySimulator.keyUp(settings.trigger)
                 isHoldingKey = false
-                DiagnosticsLog.shared.event("输入法绑定：松开 \(settings.trigger.displayString)")
+                DiagnosticsLog.shared.event(L10n("status.imeRelease", ["combo": settings.trigger.displayString]))
             }
         case .toggle:
             let interval = Double(max(20, settings.tapIntervalMs)) / 1000.0
             await KeySimulator.tap(settings.trigger, count: settings.tapCount, interval: interval)
-            DiagnosticsLog.shared.event("输入法绑定（结束）：点击 \(settings.trigger.displayString) ×\(max(1, settings.tapCount))")
+            DiagnosticsLog.shared.event(L10n("status.imeEndTap", ["combo": settings.trigger.displayString, "count": "\(max(1, settings.tapCount))"]))
         }
     }
 
@@ -101,7 +101,7 @@ final class InputMethodSession: RecognitionSession {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(delayMs) * 1_000_000)
             if InputSourceManager.select(id: prev) {
-                DiagnosticsLog.shared.info("已恢复原输入法：\(prev)")
+                DiagnosticsLog.shared.info(L10n("status.restoredInputSource", ["source": prev]))
             }
         }
     }

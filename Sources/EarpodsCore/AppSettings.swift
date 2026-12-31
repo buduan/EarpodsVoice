@@ -69,9 +69,9 @@ public enum EngineKind: String, Codable, CaseIterable, Sendable, Identifiable {
 
     public var displayName: String {
         switch self {
-        case .system: return "系统语音识别"
-        case .cloudASR: return "云端 ASR 服务"
-        case .inputMethod: return "输入法绑定"
+        case .system: return L10n("engine.system")
+        case .cloudASR: return L10n("engine.cloudASR")
+        case .inputMethod: return L10n("engine.inputMethod")
         }
     }
 
@@ -99,8 +99,8 @@ public enum TriggerSource: String, Codable, CaseIterable, Sendable, Identifiable
 
     public var displayName: String {
         switch self {
-        case .eventTap: return "事件拦截（辅助功能）"
-        case .hidSeize: return "HID 独占耳机（输入监控）"
+        case .eventTap: return L10n("trigger.sourceEventTap")
+        case .hidSeize: return L10n("trigger.sourceHidSeize")
         }
     }
 }
@@ -172,9 +172,9 @@ public enum SystemRecognitionBackend: String, Codable, CaseIterable, Sendable, I
 
     public var displayName: String {
         switch self {
-        case .auto: return "自动（推荐）"
-        case .speechAnalyzer: return "SpeechAnalyzer（macOS 26+）"
-        case .sfSpeech: return "SFSpeechRecognizer（兼容）"
+        case .auto: return L10n("systemBackend.auto")
+        case .speechAnalyzer: return L10n("systemBackend.speechAnalyzer")
+        case .sfSpeech: return L10n("systemBackend.sfSpeech")
         }
     }
 }
@@ -215,8 +215,8 @@ public enum CloudASRMode: String, Codable, CaseIterable, Sendable, Identifiable 
 
     public var displayName: String {
         switch self {
-        case .streaming: return "流式识别"
-        case .oneShot: return "一次识别"
+        case .streaming: return L10n("cloudMode.streaming")
+        case .oneShot: return L10n("cloudMode.oneShot")
         }
     }
 }
@@ -235,19 +235,19 @@ public enum CloudASRProvider: String, Codable, CaseIterable, Sendable, Identifia
 
     public var displayName: String {
         switch self {
-        case .hyASR: return "Hy ASR 3.0（腾讯混元）"
-        case .qwenASR: return "Qwen ASR（通义千问）"
-        case .whisper: return "Whisper 服务"
-        case .custom: return "自定义兼容 API"
+        case .hyASR: return L10n("cloudProvider.hyASR")
+        case .qwenASR: return L10n("cloudProvider.qwenASR")
+        case .whisper: return L10n("cloudProvider.whisper")
+        case .custom: return L10n("cloudProvider.custom")
         }
     }
 
     public var shortName: String {
         switch self {
-        case .hyASR: return "Hy ASR 3.0"
-        case .qwenASR: return "Qwen ASR"
-        case .whisper: return "Whisper"
-        case .custom: return "自定义 API"
+        case .hyASR: return L10n("cloudProvider.shortHyASR")
+        case .qwenASR: return L10n("cloudProvider.shortQwenASR")
+        case .whisper: return L10n("cloudProvider.shortWhisper")
+        case .custom: return L10n("cloudProvider.shortCustom")
         }
     }
 }
@@ -311,8 +311,8 @@ public enum HyASRAuthMode: String, Codable, CaseIterable, Sendable, Identifiable
 
     public var displayName: String {
         switch self {
-        case .tencentSignature: return "腾讯云原生签名（AppID / SecretId / SecretKey）"
-        case .apiKeyGateway: return "自定义网关（API Key / Bearer Token）"
+        case .tencentSignature: return L10n("hyAuthMode.tencentSignature")
+        case .apiKeyGateway: return L10n("hyAuthMode.apiKeyGateway")
         }
     }
 }
@@ -478,8 +478,8 @@ public enum InputMethodTriggerMode: String, Codable, CaseIterable, Sendable, Ide
 
     public var displayName: String {
         switch self {
-        case .hold: return "按住型（按下开始，松开结束）"
-        case .toggle: return "切换型（按一次开始，再按一次结束）"
+        case .hold: return L10n("inputMethodMode.hold")
+        case .toggle: return L10n("inputMethodMode.toggle")
         }
     }
 }
@@ -525,35 +525,37 @@ public struct InputMethodPreset: Identifiable, Sendable {
     public var mode: InputMethodTriggerMode
     public var tapCount: Int
 
-    public static let all: [InputMethodPreset] = [
-        InputMethodPreset(
-            id: "wetype",
-            name: "微信输入法 · 按住 fn 说话",
-            note: "请在微信输入法设置中确认语音输入快捷键；若不同，请重新录制触发键。",
-            inputSourceKeyword: "wetype",
-            trigger: KeyCombo(keyCode: KeyCombo.Key.function),
-            mode: .hold,
-            tapCount: 1
-        ),
-        InputMethodPreset(
-            id: "dictation-ctrl2",
-            name: "系统听写 · 按两下 Control",
-            note: "需在「系统设置 › 键盘 › 听写」中开启并把快捷键设为「按两下 Control 键」。",
-            inputSourceKeyword: nil,
-            trigger: KeyCombo(keyCode: KeyCombo.Key.control),
-            mode: .toggle,
-            tapCount: 2
-        ),
-        InputMethodPreset(
-            id: "custom-hold-right-option",
-            name: "通用 · 按住右 Option",
-            note: "适用于支持「按住某键说话」且可自定义按键的输入法 / 语音工具。",
-            inputSourceKeyword: nil,
-            trigger: KeyCombo(keyCode: KeyCombo.Key.rightOption),
-            mode: .hold,
-            tapCount: 1
-        ),
-    ]
+    public static var all: [InputMethodPreset] {
+        [
+            InputMethodPreset(
+                id: "wetype",
+                name: L10n("preset.wetypeName"),
+                note: L10n("preset.wetypeNote"),
+                inputSourceKeyword: "wetype",
+                trigger: KeyCombo(keyCode: KeyCombo.Key.function),
+                mode: .hold,
+                tapCount: 1
+            ),
+            InputMethodPreset(
+                id: "dictation-ctrl2",
+                name: L10n("preset.dictationName"),
+                note: L10n("preset.dictationNote"),
+                inputSourceKeyword: nil,
+                trigger: KeyCombo(keyCode: KeyCombo.Key.control),
+                mode: .toggle,
+                tapCount: 2
+            ),
+            InputMethodPreset(
+                id: "custom-hold-right-option",
+                name: L10n("preset.rightOptionName"),
+                note: L10n("preset.rightOptionNote"),
+                inputSourceKeyword: nil,
+                trigger: KeyCombo(keyCode: KeyCombo.Key.rightOption),
+                mode: .hold,
+                tapCount: 1
+            ),
+        ]
+    }
 }
 
 // MARK: - 输出
@@ -567,9 +569,9 @@ public enum InsertionMethod: String, Codable, CaseIterable, Sendable, Identifiab
 
     public var displayName: String {
         switch self {
-        case .paste: return "粘贴（推荐，兼容性最好）"
-        case .accessibility: return "辅助功能直接写入（失败回退粘贴）"
-        case .typing: return "模拟键入（不占用剪贴板）"
+        case .paste: return L10n("insertionMethod.paste")
+        case .accessibility: return L10n("insertionMethod.accessibility")
+        case .typing: return L10n("insertionMethod.typing")
         }
     }
 }

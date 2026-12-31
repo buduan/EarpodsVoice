@@ -1,4 +1,5 @@
 import AVFoundation
+import EarpodsCore
 import Foundation
 
 /// 一次音频采集会话的数据流：
@@ -143,9 +144,9 @@ final class AudioCapture {
         var errorDescription: String? {
             switch self {
             case .invalidInputFormat:
-                return "未检测到可用的麦克风输入设备"
+                return L10n("error.noMicrophoneDevice")
             case .engineStartFailed(let msg):
-                return "启动麦克风失败：\(msg)"
+                return L10n("error.startMicrophoneFailed", ["message": msg])
             }
         }
     }

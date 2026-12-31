@@ -126,7 +126,14 @@
     "grantAccessibility": "⚠️ 授予辅助功能权限…",
     "preferences": "偏好设置…",
     "diagnostics": "诊断日志…",
-    "quit": "退出 EarpodsVoice"
+    "quit": "退出 EarpodsVoice",
+    "edit": "编辑",
+    "undo": "撤销",
+    "redo": "重做",
+    "cut": "剪切",
+    "copy": "复制",
+    "paste": "粘贴",
+    "selectAll": "全选"
   },
   "hud": {
     "listening": "正在聆听…",
@@ -177,7 +184,9 @@
       "showHUDDetail": "录音及识别过程中在屏幕底部显示悬浮状态胶囊与实时文本预览。",
       "playSounds": "播放开始 / 结束提示音",
       "language": "界面语言",
-      "languageSystem": "跟随系统"
+      "languageSystem": "跟随系统",
+      "sectionLanguage": "语言",
+      "languageDetail": "切换界面显示语言；选择「跟随系统」时将随 macOS 系统语言自动更新。"
     },
     "recognition": {
       "sectionCurrentEngine": "当前识别引擎",
@@ -382,5 +391,14 @@
     "inputKeyUp": "松开",
     "inputTimer": "计时器 {name}",
     "injectMediaKeyClick": "注入 {key} 点击"
+  },
+  "keyRecorder": {
+    "pressKeyPrompt": "请按下按键（Esc 取消）…",
+    "commonKeys": "常用按键",
+    "fnKey": "fn（地球仪 / 功能键）",
+    "leftControl": "左 Control (⌃)",
+    "rightControl": "右 Control (⌃)",
+    "leftOption": "左 Option (⌥)",
+    "rightOption": "右 Option (⌥)"
   }
 }

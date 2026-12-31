@@ -20,13 +20,14 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.delegate = self
         statusItem.menu = menu
 
-        Publishers.CombineLatest3(
+        Publishers.CombineLatest4(
             store.$settings,
             controller.$activityState,
-            controller.$isTapActive
+            controller.$isTapActive,
+            I18n.shared.$locale
         )
         .receive(on: RunLoop.main)
-        .sink { [weak self] _, _, _ in
+        .sink { [weak self] _, _, _, _ in
             self?.refreshIcon()
         }
         .store(in: &cancellables)
@@ -80,13 +81,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private var activeEngineSummary: String {
         switch store.settings.engine {
         case .system:
-            return "系统识别"
+            return L10n("app.statusSystemShort")
         case .cloudASR:
             let c = store.settings.cloudASR
-            let modeTag = c.mode == .streaming ? "流式" : "一次"
+            let modeTag = c.mode == .streaming ? L10n("app.modeTagStreaming") : L10n("app.modeTagOneShot")
             return "\(c.provider.shortName) · \(modeTag)"
         case .inputMethod:
-            return "输入法绑定"
+            return L10n("app.statusInputMethodShort")
         }
     }
 
@@ -95,13 +96,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
-        let header = NSMenuItem(title: "状态：\(controller.captureStatusSummary)", action: nil, keyEquivalent: "")
+        let header = NSMenuItem(title: L10n("app.statusPrefix", ["status": controller.captureStatusSummary]), action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
 
         if let err = DiagnosticsLog.shared.lastError {
             let trimmed = err.count > 44 ? String(err.prefix(44)) + "…" : err
-            let errItem = NSMenuItem(title: "最近错误：\(trimmed)", action: #selector(openDiagnostics), keyEquivalent: "")
+            let errItem = NSMenuItem(title: L10n("app.lastErrorPrefix", ["message": trimmed]), action: #selector(openDiagnostics), keyEquivalent: "")
             errItem.target = self
             menu.addItem(errItem)
         }
@@ -109,7 +110,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         let enableItem = NSMenuItem(
-            title: store.settings.isEnabled ? "已启用 EarPods 中间键接管" : "启用 EarPods 中间键接管",
+            title: store.settings.isEnabled ? L10n("menu.enabledTitle") : L10n("menu.enableTitle"),
             action: #selector(toggleEnabled),
             keyEquivalent: ""
         )
@@ -126,7 +127,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         engineSubmenu.addItem(sysItem)
 
         engineSubmenu.addItem(.separator())
-        let cloudHeader = NSMenuItem(title: "云端 ASR 服务", action: nil, keyEquivalent: "")
+        let cloudHeader = NSMenuItem(title: L10n("menu.cloudASRHeader"), action: nil, keyEquivalent: "")
         cloudHeader.isEnabled = false
         engineSubmenu.addItem(cloudHeader)
 
@@ -138,7 +139,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             engineSubmenu.addItem(pItem)
         }
 
-        let modeHeader = NSMenuItem(title: "云端识别方式", action: nil, keyEquivalent: "")
+        let modeHeader = NSMenuItem(title: L10n("menu.cloudModeHeader"), action: nil, keyEquivalent: "")
         modeHeader.isEnabled = false
         engineSubmenu.addItem(modeHeader)
 
@@ -157,36 +158,36 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         imeItem.state = (store.settings.engine == .inputMethod) ? .on : .off
         engineSubmenu.addItem(imeItem)
 
-        let engineRoot = NSMenuItem(title: "语音引擎（\(activeEngineSummary)）", action: nil, keyEquivalent: "")
+        let engineRoot = NSMenuItem(title: L10n("app.engineSummary", ["summary": activeEngineSummary]), action: nil, keyEquivalent: "")
         engineRoot.submenu = engineSubmenu
         menu.addItem(engineRoot)
 
         // 手动测试录音
-        let testTitle = controller.isManualTesting ? "停止测试录音" : "开始测试录音（无需耳机按键）"
+        let testTitle = controller.isManualTesting ? L10n("menu.stopTest") : L10n("menu.startTest")
         let testItem = NSMenuItem(title: testTitle, action: #selector(toggleTest), keyEquivalent: "")
         testItem.target = self
         menu.addItem(testItem)
 
         if !Permissions.isAccessibilityTrusted {
             menu.addItem(.separator())
-            let permItem = NSMenuItem(title: "⚠️ 授予辅助功能权限…", action: #selector(openPermissions), keyEquivalent: "")
+            let permItem = NSMenuItem(title: L10n("menu.grantAccessibility"), action: #selector(openPermissions), keyEquivalent: "")
             permItem.target = self
             menu.addItem(permItem)
         }
 
         menu.addItem(.separator())
 
-        let settingsItem = NSMenuItem(title: "偏好设置…", action: #selector(openSettings), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(title: L10n("menu.preferences"), action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
 
-        let diagItem = NSMenuItem(title: "诊断日志…", action: #selector(openDiagnostics), keyEquivalent: "")
+        let diagItem = NSMenuItem(title: L10n("menu.diagnostics"), action: #selector(openDiagnostics), keyEquivalent: "")
         diagItem.target = self
         menu.addItem(diagItem)
 
         menu.addItem(.separator())
 
-        let quitItem = NSMenuItem(title: "退出 EarpodsVoice", action: #selector(quitApp), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: L10n("menu.quit"), action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
     }

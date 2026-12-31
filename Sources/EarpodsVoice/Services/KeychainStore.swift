@@ -1,3 +1,4 @@
+import EarpodsCore
 import Foundation
 import Security
 
@@ -36,7 +37,7 @@ enum KeychainStore {
             status = SecItemAdd(add as CFDictionary, nil)
         }
         if status != errSecSuccess {
-            Task { @MainActor in DiagnosticsLog.shared.error("钥匙串写入失败：\(status)") }
+            Task { @MainActor in DiagnosticsLog.shared.error(L10n("error.keychainWriteFailed", ["status": "\(status)"])) }
         }
         return status == errSecSuccess
     }

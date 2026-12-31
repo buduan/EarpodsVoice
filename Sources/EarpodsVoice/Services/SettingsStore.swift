@@ -28,7 +28,7 @@ final class SettingsStore: ObservableObject {
             let data = try JSONEncoder().encode(settings)
             UserDefaults.standard.set(data, forKey: Self.defaultsKey)
         } catch {
-            DiagnosticsLog.shared.error("保存配置失败：\(error.localizedDescription)")
+            DiagnosticsLog.shared.error(L10n("error.saveSettingsFailed", ["message": error.localizedDescription]))
         }
     }
 

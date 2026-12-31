@@ -66,7 +66,7 @@ enum RecognitionSessionFactory {
                     settings: cloud,
                     endpointConfig: cloud.customConfig,
                     credentials: creds,
-                    providerLabel: "自定义 API"
+                    providerLabel: L10n("engine.customAPI")
                 )
             }
 

@@ -1,4 +1,5 @@
 import Carbon
+import EarpodsCore
 import Foundation
 
 /// 系统输入法（TIS）管理。
@@ -43,12 +44,12 @@ enum InputSourceManager {
     @discardableResult
     static func select(id: String) -> Bool {
         guard let src = allSelectableSources().first(where: { (property($0, kTISPropertyInputSourceID) as? String) == id }) else {
-            DiagnosticsLog.shared.warning("找不到输入法：\(id)")
+            DiagnosticsLog.shared.warning(L10n("error.inputSourceNotFound", ["id": id]))
             return false
         }
         let status = TISSelectInputSource(src)
         if status != noErr {
-            DiagnosticsLog.shared.warning("切换输入法失败（\(status)）：\(id)")
+            DiagnosticsLog.shared.warning(L10n("error.switchInputSourceFailed", ["status": "\(status)", "id": id]))
         }
         return status == noErr
     }

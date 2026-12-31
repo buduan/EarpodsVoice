@@ -15,8 +15,8 @@ final class SpeechAnalyzerSession: RecognitionSession {
 
         var errorDescription: String? {
             switch self {
-            case .missingAudio: return "未获取到麦克风音频流"
-            case .localeUnsupported(let id): return "SpeechAnalyzer 暂不支持语言：\(id)"
+            case .missingAudio: return L10n("error.noMicrophoneAudio")
+            case .localeUnsupported(let id): return L10n("error.speechAnalyzerUnsupportedLocale", ["id": id])
             }
         }
     }
@@ -47,7 +47,7 @@ final class SpeechAnalyzerSession: RecognitionSession {
             try await startNativeAnalyzer(audio: audio, events: events)
         } catch {
             guard allowFallback else { throw error }
-            DiagnosticsLog.shared.warning("SpeechAnalyzer 启动失败（\(error.localizedDescription)），自动回退到 SFSpeechRecognizer")
+            DiagnosticsLog.shared.warning(L10n("error.speechAnalyzerFallback", ["message": error.localizedDescription]))
             let sf = SFSpeechSession(settings: settings)
             self.fallback = sf
             try await sf.start(audio: audio, events: events)
@@ -81,10 +81,10 @@ final class SpeechAnalyzerSession: RecognitionSession {
         let assetStatus = await AssetInventory.status(forModules: [transcriber])
         if assetStatus != .installed {
             if let installReq = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-                events.onStatusNote("正在下载语音模型…")
-                DiagnosticsLog.shared.info("正在下载 SpeechAnalyzer 语音模型（\(supportedLocale.identifier)）…")
+                events.onStatusNote(L10n("status.downloadingModel"))
+                DiagnosticsLog.shared.info(L10n("status.downloadingSpeechAnalyzerModel", ["locale": supportedLocale.identifier]))
                 try await installReq.downloadAndInstall()
-                events.onStatusNote("正在聆听…")
+                events.onStatusNote(L10n("hud.listening"))
             }
         }
 
@@ -121,7 +121,7 @@ final class SpeechAnalyzerSession: RecognitionSession {
                 }
             } catch {
                 if !Task.isCancelled {
-                    DiagnosticsLog.shared.warning("SpeechAnalyzer 结果流中断：\(error.localizedDescription)")
+                    DiagnosticsLog.shared.warning(L10n("error.speechAnalyzerStreamInterrupted", ["message": error.localizedDescription]))
                 }
             }
         }

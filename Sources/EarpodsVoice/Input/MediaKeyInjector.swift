@@ -19,7 +19,7 @@ enum MediaKeyInjector {
             data1: data1,
             data2: -1
         ), let cgEvent = event.cgEvent else {
-            DiagnosticsLog.shared.error("构造媒体键事件失败")
+            DiagnosticsLog.shared.error(L10n("error.constructMediaKeyEventFailed"))
             return
         }
         cgEvent.setIntegerValueField(.eventSourceUserData, value: MediaKeyCodec.injectedEventMarker)
@@ -30,6 +30,6 @@ enum MediaKeyInjector {
     static func click(_ key: MediaKeyCodec.KeyType) {
         post(key, isDown: true)
         post(key, isDown: false)
-        DiagnosticsLog.shared.event("注入 \(key.displayName) 点击")
+        DiagnosticsLog.shared.event(L10n("log.injectMediaKeyClick", ["key": key.displayName]))
     }
 }

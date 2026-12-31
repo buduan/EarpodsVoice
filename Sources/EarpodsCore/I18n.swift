@@ -112,6 +112,7 @@ public final class I18n: ObservableObject {
 
     private let directoryURL: URL?
     private let defaults: UserDefaults
+    private var localeObserver: NSObjectProtocol?
 
     public init(directoryURL: URL? = nil, userDefaults: UserDefaults = .standard) {
         self.directoryURL = directoryURL
@@ -121,6 +122,28 @@ public final class I18n: ObservableObject {
         self.preferredLanguage = preference
         self.locale = Self.resolvePreference(preference)
         _ = reload()
+        localeObserver = NotificationCenter.default.addObserver(
+            forName: NSLocale.currentLocaleDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.refreshSystemLocale()
+        }
+    }
+
+    deinit {
+        if let localeObserver {
+            NotificationCenter.default.removeObserver(localeObserver)
+        }
+    }
+
+    /// 当系统语言变化时调用；仅在「跟随系统」模式下更新当前语言。
+    public func refreshSystemLocale() {
+        guard preferredLanguage == Self.systemPreference || preferredLanguage == "auto" else { return }
+        let resolved = Self.resolvePreference(preferredLanguage)
+        guard resolved != locale else { return }
+        locale = resolved
+        objectWillChange.send()
     }
 
     /// 已成功加载的语言列表。
@@ -216,9 +239,15 @@ public final class I18n: ObservableObject {
             candidates.append(resourceURL.appendingPathComponent("i18n", isDirectory: true))
         }
 
-        var roots: [URL] = [Bundle.main.bundleURL]
+        var roots: [URL] = [
+            Bundle.main.bundleURL,
+            URL(fileURLWithPath: fm.currentDirectoryPath, isDirectory: true),
+        ]
         if let exec = Bundle.main.executableURL {
             roots.append(exec.deletingLastPathComponent())
+        }
+        if let arg0 = CommandLine.arguments.first, !arg0.isEmpty {
+            roots.append(URL(fileURLWithPath: arg0).deletingLastPathComponent())
         }
         for root in roots {
             var current: URL? = root

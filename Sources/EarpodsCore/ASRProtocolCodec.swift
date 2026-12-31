@@ -33,7 +33,7 @@ public enum ASRProtocolCodec {
             }
             let code = (obj["code"] as? Int) ?? 0
             if code != 0 {
-                let msg = (obj["message"] as? String) ?? "状态码 \(code)"
+                let msg = (obj["message"] as? String) ?? L10n("error.statusCode", ["code": "\(code)"])
                 return .serverError(code: code, message: msg)
             }
 
@@ -109,7 +109,7 @@ public enum ASRProtocolCodec {
                 if let msg = obj["message"] as? String {
                     return .serverError(msg)
                 }
-                return .serverError("Realtime 服务返回未知错误")
+                return .serverError(L10n("error.realtimeUnknown"))
 
             case "conversation.item.input_audio_transcription.text":
                 // Qwen ASR Realtime 增量事件：{"text": "已稳定前缀", "stash": "临时预测后缀"}
@@ -312,7 +312,7 @@ public enum ASRProtocolCodec {
         }
         if let err = resp["Error"] as? [String: Any] {
             let code = (err["Code"] as? String) ?? "UnknownError"
-            let msg = (err["Message"] as? String) ?? "腾讯云接口错误"
+            let msg = (err["Message"] as? String) ?? L10n("error.tencentAPI")
             throw NSError(domain: "TencentASR", code: -1, userInfo: [NSLocalizedDescriptionKey: "[\(code)] \(msg)"])
         }
         return (resp["Result"] as? String) ?? ""

@@ -9,8 +9,8 @@ public enum ResponseTextExtractor {
 
         public var errorDescription: String? {
             switch self {
-            case .pathNotFound(let p): return "响应中找不到字段「\(p)」"
-            case .notText(let p): return "字段「\(p)」不是文本"
+            case .pathNotFound(let p): return L10n("error.responsePathMissing", ["path": p])
+            case .notText(let p): return L10n("error.responsePathNotText", ["path": p])
             }
         }
     }

@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import AVFoundation
+import EarpodsCore
 import IOKit.hid
 import Speech
 
@@ -15,9 +16,9 @@ enum Permissions {
 
         var displayName: String {
             switch self {
-            case .granted: return "已授权"
-            case .denied: return "未授权"
-            case .notDetermined: return "未请求"
+            case .granted: return L10n("permission.statusGranted")
+            case .denied: return L10n("permission.statusDenied")
+            case .notDetermined: return L10n("permission.statusNotDetermined")
             }
         }
     }
@@ -32,19 +33,19 @@ enum Permissions {
 
         var displayName: String {
             switch self {
-            case .accessibility: return "辅助功能"
-            case .microphone: return "麦克风"
-            case .speechRecognition: return "语音识别"
-            case .inputMonitoring: return "输入监控"
+            case .accessibility: return L10n("permission.kindAccessibility")
+            case .microphone: return L10n("permission.kindMicrophone")
+            case .speechRecognition: return L10n("permission.kindSpeechRecognition")
+            case .inputMonitoring: return L10n("permission.kindInputMonitoring")
             }
         }
 
         var purpose: String {
             switch self {
-            case .accessibility: return "拦截 EarPods 中间键、模拟按键、插入文字（必需）"
-            case .microphone: return "系统识别 / 自定义 API 录音"
-            case .speechRecognition: return "使用系统语音识别"
-            case .inputMonitoring: return "仅「HID 独占耳机」模式需要"
+            case .accessibility: return L10n("permission.purposeAccessibility")
+            case .microphone: return L10n("permission.purposeMicrophone")
+            case .speechRecognition: return L10n("permission.purposeSpeechRecognition")
+            case .inputMonitoring: return L10n("permission.purposeInputMonitoring")
             }
         }
 

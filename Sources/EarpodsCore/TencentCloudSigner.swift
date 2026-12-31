@@ -14,11 +14,11 @@ public enum TencentCloudSigner {
         public var errorDescription: String? {
             switch self {
             case .missingAppID:
-                return "使用腾讯云原生签名时需填写腾讯云 AppID"
+                return L10n("error.missingTencentAppID")
             case .missingSecretCredentials:
-                return "请填写腾讯云 SecretId 与 SecretKey"
+                return L10n("error.missingTencentSecrets")
             case .invalidEndpointURL(let u):
-                return "无效的接口地址：\(u)"
+                return L10n("error.invalidURL", ["url": u])
             }
         }
     }

@@ -39,7 +39,7 @@ final class MediaKeyEventTap {
         CGEvent.tapEnable(tap: tap, enable: true)
         self.tap = tap
         self.runLoopSource = source
-        DiagnosticsLog.shared.info("媒体键事件拦截已安装")
+        DiagnosticsLog.shared.info(L10n("log.eventTapInstalled"))
         return true
     }
 
@@ -52,7 +52,7 @@ final class MediaKeyEventTap {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
         }
         if tap != nil {
-            DiagnosticsLog.shared.info("媒体键事件拦截已移除")
+            DiagnosticsLog.shared.info(L10n("log.eventTapRemoved"))
         }
         tap = nil
         runLoopSource = nil
@@ -62,7 +62,8 @@ final class MediaKeyEventTap {
         // 系统因超时 / 用户输入禁用了拦截 → 立刻恢复
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
-            DiagnosticsLog.shared.warning("事件拦截被系统禁用（\(type == .tapDisabledByTimeout ? "超时" : "用户输入")），已自动恢复")
+            let reason = type == .tapDisabledByTimeout ? "timeout" : "userInput"
+            DiagnosticsLog.shared.warning(L10n("log.eventTapDisabled", ["reason": reason]))
             return Unmanaged.passUnretained(event)
         }
         guard type.rawValue == MediaKeyCodec.systemDefinedEventType else {
@@ -79,7 +80,7 @@ final class MediaKeyEventTap {
             return Unmanaged.passUnretained(event)
         }
 
-        DiagnosticsLog.shared.event("PLAY \(decoded.isDown ? "down" : "up")\(decoded.isRepeat ? " (repeat)" : "")  [事件拦截]")
+        DiagnosticsLog.shared.event("PLAY \(decoded.isDown ? "down" : "up")\(decoded.isRepeat ? " (repeat)" : "")  \(L10n("log.eventTapTag"))")
 
         if decoded.isRepeat {
             // 自动重复：只在会话相关状态下吞掉，避免状态机被干扰

@@ -50,7 +50,7 @@ final class PressDriver: TriggerSourceDelegate {
         let before = machine.state
         let output = machine.handle(input)
         if before != machine.state {
-            DiagnosticsLog.shared.event("状态 \(before) → \(machine.state)  (\(Self.describe(input)))")
+            DiagnosticsLog.shared.event(L10n("log.pressStateTransition", ["before": "\(before)", "after": "\(machine.state)", "input": Self.describe(input)]))
         }
         apply(output.effects)
         return output.consumed
@@ -94,9 +94,9 @@ final class PressDriver: TriggerSourceDelegate {
 
     private static func describe(_ input: PressStateMachine.Input) -> String {
         switch input {
-        case .keyDown: return "按下"
-        case .keyUp: return "松开"
-        case .timerFired(let t): return "计时器 \(t.rawValue)"
+        case .keyDown: return L10n("log.inputKeyDown")
+        case .keyUp: return L10n("log.inputKeyUp")
+        case .timerFired(let t): return L10n("log.inputTimer", ["name": t.rawValue])
         }
     }
 }

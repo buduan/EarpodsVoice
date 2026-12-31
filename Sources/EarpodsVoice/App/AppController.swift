@@ -17,7 +17,7 @@ final class AppController: ObservableObject, PressDriverDelegate {
 
     @Published private(set) var activityState: ActivityState = .idle
     @Published private(set) var isTapActive: Bool = false
-    @Published private(set) var captureStatusSummary: String = "初始化中…"
+    @Published private(set) var captureStatusSummary: String = L10n("app.statusInitializing")
     @Published private(set) var pressState: PressStateMachine.State = .idle
     @Published private(set) var isManualTesting: Bool = false
 
@@ -59,11 +59,20 @@ final class AppController: ObservableObject, PressDriverDelegate {
             }
             .store(in: &cancellables)
 
+        // 语言切换时刷新状态摘要
+        I18n.shared.$locale
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateCaptureStatusSummary()
+            }
+            .store(in: &cancellables)
+
         reinstallCaptureSource()
         startPermissionWatcher()
 
         if !Permissions.isAccessibilityTrusted {
-            DiagnosticsLog.shared.warning("尚未授予辅助功能权限，打开设置窗口引导授权")
+            DiagnosticsLog.shared.warning(L10n("log.accessibilityNotGranted"))
             showSettings(tab: .permissions)
         }
     }
@@ -95,7 +104,7 @@ final class AppController: ObservableObject, PressDriverDelegate {
             eventTap.uninstall()
             hidSource.stop()
             isTapActive = false
-            captureStatusSummary = "已暂停接管"
+            captureStatusSummary = L10n("app.statusPaused")
             return
         }
 
@@ -104,21 +113,35 @@ final class AppController: ObservableObject, PressDriverDelegate {
             hidSource.stop()
             if eventTap.install() {
                 isTapActive = true
-                captureStatusSummary = "运行中（事件拦截）"
+                captureStatusSummary = L10n("app.statusRunningEventTap")
             } else {
                 isTapActive = false
-                captureStatusSummary = "等待辅助功能权限"
+                captureStatusSummary = L10n("app.statusWaitingAccessibility")
             }
         case .hidSeize:
             eventTap.uninstall()
             hidSource.start(trigger: s.trigger)
-            let count = hidSource.seizedDeviceNames.count
             isTapActive = hidSource.isRunning
-            if count > 0 {
-                captureStatusSummary = "HID 已独占：\(hidSource.seizedDeviceNames.joined(separator: ", "))"
-            } else {
-                captureStatusSummary = "HID 监听中（等待匹配 \(s.trigger.hidProductFilter)）"
-            }
+            updateCaptureStatusSummary()
+        }
+    }
+
+    private func updateCaptureStatusSummary() {
+        let s = store.settings
+        guard s.isEnabled else {
+            captureStatusSummary = L10n("app.statusPaused")
+            return
+        }
+        switch s.trigger.source {
+        case .eventTap:
+            captureStatusSummary = isTapActive
+                ? L10n("app.statusRunningEventTap")
+                : L10n("app.statusWaitingAccessibility")
+        case .hidSeize:
+            let count = hidSource.seizedDeviceNames.count
+            captureStatusSummary = count > 0
+                ? L10n("app.statusHidSeized", ["names": hidSource.seizedDeviceNames.joined(separator: ", ")])
+                : L10n("app.statusHidListening", ["filter": s.trigger.hidProductFilter])
         }
     }
 
@@ -132,10 +155,7 @@ final class AppController: ObservableObject, PressDriverDelegate {
                     if self.store.settings.trigger.source == .eventTap, !self.eventTap.isInstalled, Permissions.isAccessibilityTrusted {
                         self.reinstallCaptureSource()
                     } else if self.store.settings.trigger.source == .hidSeize {
-                        let count = self.hidSource.seizedDeviceNames.count
-                        self.captureStatusSummary = count > 0
-                            ? "HID 已独占：\(self.hidSource.seizedDeviceNames.joined(separator: ", "))"
-                            : "HID 监听中（等待匹配 \(self.store.settings.trigger.hidProductFilter)）"
+                        self.updateCaptureStatusSummary()
                     }
                 }
             }
@@ -171,9 +191,9 @@ final class AppController: ObservableObject, PressDriverDelegate {
         }
         do {
             prewarmedRun = try audioCapture.start(onLevel: makeLevelCallback())
-            DiagnosticsLog.shared.event("麦克风已预热缓存")
+            DiagnosticsLog.shared.event(L10n("log.micPrewarm"))
         } catch {
-            DiagnosticsLog.shared.warning("麦克风预热失败：\(error.localizedDescription)")
+            DiagnosticsLog.shared.warning(L10n("log.micPrewarmFailed", ["message": error.localizedDescription]))
         }
     }
 
@@ -182,7 +202,7 @@ final class AppController: ObservableObject, PressDriverDelegate {
         if let run = prewarmedRun {
             run.stop()
             prewarmedRun = nil
-            DiagnosticsLog.shared.event("短按释放预热缓存")
+            DiagnosticsLog.shared.event(L10n("log.shortPressReleasePrewarm"))
         }
     }
 
@@ -213,9 +233,9 @@ final class AppController: ObservableObject, PressDriverDelegate {
 
         if s.feedback.showHUD {
             if s.engine == .inputMethod {
-                hud.showInputMethod(note: "正在调用输入法语音…")
+                hud.showInputMethod(note: L10n("hud.inputMethodCalling"))
             } else {
-                hud.showListening(note: "正在聆听…")
+                hud.showListening(note: L10n("hud.listening"))
             }
         }
 
@@ -298,7 +318,7 @@ final class AppController: ObservableObject, PressDriverDelegate {
         if session.producesText {
             activityState = .recognizing
             if s.feedback.showHUD {
-                hud.showRecognizing(note: "正在完成识别…")
+                hud.showRecognizing(note: L10n("hud.recognizingCompleting"))
             }
         }
 
@@ -319,7 +339,7 @@ final class AppController: ObservableObject, PressDriverDelegate {
                 if self.sessionToken == token {
                     self.handleSessionFailure(error)
                 } else {
-                    DiagnosticsLog.shared.error("后台会话结束出错：\(error.localizedDescription)")
+                    DiagnosticsLog.shared.error(L10n("error.backgroundSessionError", ["message": error.localizedDescription]))
                 }
             }
         }
@@ -379,9 +399,9 @@ private enum SessionSetupError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .microphonePermissionDenied:
-            return "未获得麦克风权限，请在「设置 › 权限管理」中授权"
+            return L10n("error.microphonePermissionDenied")
         case .speechPermissionDenied:
-            return "未获得系统语音识别权限，请在「设置 › 权限管理」中授权"
+            return L10n("error.speechPermissionDenied")
         }
     }
 }

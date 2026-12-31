@@ -35,11 +35,11 @@ final class QwenRealtimeWSASRSession: RecognitionSession {
 
         var errorDescription: String? {
             switch self {
-            case .missingAudio: return "未获取到麦克风音频流"
-            case .missingAPIKey: return "请先填写 Qwen ASR (DashScope) API Key"
-            case .invalidURL(let u): return "Qwen ASR 流式地址无效：\(u)"
-            case .converterUnavailable: return "无法初始化 16kHz PCM 转换器"
-            case .serverError(let msg): return "Qwen ASR 服务错误：\(msg)"
+            case .missingAudio: return L10n("error.noMicrophoneAudio")
+            case .missingAPIKey: return L10n("error.qwenMissingAPIKey")
+            case .invalidURL(let u): return L10n("error.qwenStreamingInvalidURL", ["url": u])
+            case .converterUnavailable: return L10n("error.cannotInitPCM16k")
+            case .serverError(let msg): return L10n("error.qwenServiceError", ["message": msg])
             }
         }
     }
@@ -108,7 +108,7 @@ final class QwenRealtimeWSASRSession: RecognitionSession {
             : settings.authHeaderName.trimmingCharacters(in: .whitespaces)
         request.setValue("\(settings.authValuePrefix)\(credentials.apiKey)", forHTTPHeaderField: headerName)
 
-        events.onStatusNote("正在连接 Qwen ASR 流式服务…")
+        events.onStatusNote(L10n("status.connectingQwenStreaming"))
         try await ws.connect(request: request)
 
         // 发送 session.update 配置 16kHz PCM 输入及语言选项
@@ -132,8 +132,8 @@ final class QwenRealtimeWSASRSession: RecognitionSession {
             ],
         ]
         try await ws.sendJSON(sessionUpdate)
-        events.onStatusNote("正在聆听（Qwen ASR 流式）…")
-        DiagnosticsLog.shared.info("Qwen ASR Realtime WS 已连接：\(url.host ?? "")")
+        events.onStatusNote(L10n("status.listeningQwenStreaming"))
+        DiagnosticsLog.shared.info(L10n("status.qwenStreamingConnected", ["host": url.host ?? ""]))
 
         let wsConn = self.ws
         receiveTask = Task { @MainActor [weak self] in
@@ -231,12 +231,12 @@ final class QwenHTTPASRSession: RecognitionSession {
 
         var errorDescription: String? {
             switch self {
-            case .missingAudio: return "未获取到麦克风音频流"
-            case .missingAPIKey: return "请先填写 Qwen ASR API Key"
-            case .invalidURL(let u): return "Qwen ASR 接口地址无效：\(u)"
-            case .converterUnavailable: return "无法初始化 16kHz PCM 转换器"
+            case .missingAudio: return L10n("error.noMicrophoneAudio")
+            case .missingAPIKey: return L10n("error.qwenMissingAPIKeyShort")
+            case .invalidURL(let u): return L10n("error.qwenInvalidURL", ["url": u])
+            case .converterUnavailable: return L10n("error.cannotInitPCM16k")
             case .httpError(let code, let msg):
-                return msg.isEmpty ? "Qwen ASR 请求失败（HTTP \(code)）" : "Qwen ASR 错误（HTTP \(code)）：\(msg)"
+                return msg.isEmpty ? L10n("error.qwenHTTPFailed", ["code": "\(code)"]) : L10n("error.qwenHTTPError", ["code": "\(code)", "message": msg])
             }
         }
     }
@@ -297,7 +297,7 @@ final class QwenHTTPASRSession: RecognitionSession {
         let model = (streamResponse ? cfg.streamingModel : cfg.oneShotModel)
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
-        events.onStatusNote("正在请求 Qwen ASR 识别…")
+        events.onStatusNote(L10n("status.requestingQwenOneShot"))
         let wavData = WAVEncoder.encode(pcm16: pcmBytes, sampleRate: 16_000, channels: 1)
         let body = try ASRProtocolCodec.buildQwenChatCompletionBody(
             wavData: wavData,

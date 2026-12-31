@@ -37,7 +37,7 @@ enum KeySimulator {
 
     private static func post(_ combo: KeyCombo, down: Bool) {
         guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(combo.keyCode), keyDown: down) else {
-            DiagnosticsLog.shared.error("构造按键事件失败：\(combo.displayString)")
+            DiagnosticsLog.shared.error(L10n("error.constructKeyEventFailed", ["combo": combo.displayString]))
             return
         }
         if combo.isModifierOnly {

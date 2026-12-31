@@ -32,7 +32,7 @@ final class HIDHeadsetSource {
         IOHIDManagerRegisterDeviceRemovalCallback(manager, hidDeviceRemoved, refcon)
         IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
         self.manager = manager
-        DiagnosticsLog.shared.info("HID 耳机监听已启动，匹配：\(trigger.hidProductFilter)")
+        DiagnosticsLog.shared.info(L10n("log.hidListeningStarted", ["filter": trigger.hidProductFilter]))
     }
 
     func stop() {
@@ -47,7 +47,7 @@ final class HIDHeadsetSource {
             IOHIDManagerRegisterDeviceMatchingCallback(manager, nil, nil)
             IOHIDManagerRegisterDeviceRemovalCallback(manager, nil, nil)
             IOHIDManagerUnscheduleFromRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
-            DiagnosticsLog.shared.info("HID 耳机监听已停止")
+            DiagnosticsLog.shared.info(L10n("log.hidListeningStopped"))
         }
         manager = nil
     }
@@ -67,21 +67,21 @@ final class HIDHeadsetSource {
     fileprivate func deviceMatched(_ device: IOHIDDevice) {
         let name = Self.productName(of: device)
         guard trigger.hidProductMatches(name) else {
-            DiagnosticsLog.shared.event("HID 设备不匹配，忽略：\(name ?? "未知")")
+            DiagnosticsLog.shared.event(L10n("log.hidDeviceNotMatched", ["name": name ?? L10n("log.hidUnknownDevice")]))
             return
         }
         guard !seizedDevices.contains(where: { $0 === device }) else { return }
         let result = IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeSeizeDevice))
         guard result == kIOReturnSuccess else {
-            DiagnosticsLog.shared.error("独占 HID 设备失败（\(String(format: "0x%08X", result))）：\(name ?? "未知")。请检查「输入监控」权限。")
+            DiagnosticsLog.shared.error(L10n("log.hidSeizeFailed", ["code": String(format: "0x%08X", result)]) + " (\(name ?? L10n("log.hidUnknownDevice")))")
             return
         }
         let refcon = Unmanaged.passUnretained(self).toOpaque()
         IOHIDDeviceRegisterInputValueCallback(device, hidValueReceived, refcon)
         IOHIDDeviceScheduleWithRunLoop(device, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
         seizedDevices.append(device)
-        seizedDeviceNames.append(name ?? "未知设备")
-        DiagnosticsLog.shared.info("已独占 HID 设备：\(name ?? "未知")")
+        seizedDeviceNames.append(name ?? L10n("log.hidUnknownDevice"))
+        DiagnosticsLog.shared.info(L10n("log.hidDeviceSeized", ["name": name ?? L10n("log.hidUnknownDevice")]))
     }
 
     fileprivate func deviceRemoved(_ device: IOHIDDevice) {
@@ -89,7 +89,7 @@ final class HIDHeadsetSource {
         seizedDevices.remove(at: index)
         if seizedDeviceNames.indices.contains(index) {
             let name = seizedDeviceNames.remove(at: index)
-            DiagnosticsLog.shared.info("HID 设备已断开：\(name)")
+            DiagnosticsLog.shared.info(L10n("log.hidDeviceDisconnected", ["name": name]))
         }
         // 拔出时若正在按住，补一个松开，避免状态机卡住
         _ = delegate?.triggerSource(didReceive: false)
@@ -106,10 +106,10 @@ final class HIDHeadsetSource {
             DiagnosticsLog.shared.event("PLAY \(isDown ? "down" : "up")  [HID]")
             _ = delegate?.triggerSource(didReceive: isDown)
         } else if let key = MediaKeyCodec.forwardedKeyType(page: page, usage: usage) {
-            DiagnosticsLog.shared.event("\(key.displayName) \(isDown ? "down" : "up")  [HID → 转发]")
+            DiagnosticsLog.shared.event("\(key.displayName) \(isDown ? "down" : "up")  \(L10n("log.hidForwarded"))")
             MediaKeyInjector.post(key, isDown: isDown)
         } else if page == MediaKeyCodec.consumerUsagePage, usage != 0, usage != 0xFFFF_FFFF {
-            DiagnosticsLog.shared.event(String(format: "HID 未处理按键 page=0x%02X usage=0x%02X value=%ld", page, usage, integer))
+            DiagnosticsLog.shared.event(L10n("log.hidUnhandledKey", ["page": String(format: "%02X", page), "usage": String(format: "%02X", usage), "value": "\(integer)"]))
         }
     }
 }

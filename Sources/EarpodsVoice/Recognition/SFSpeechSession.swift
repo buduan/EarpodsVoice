@@ -14,10 +14,10 @@ final class SFSpeechSession: RecognitionSession {
 
         var errorDescription: String? {
             switch self {
-            case .missingAudio: return "未获取到麦克风音频流"
-            case .localeUnsupported(let id): return "系统不支持识别语言：\(id)"
-            case .recognizerUnavailable: return "系统语音识别服务当前不可用"
-            case .onDeviceUnsupported: return "当前语言不支持仅设备端识别，请关闭「仅设备端识别」重试"
+            case .missingAudio: return L10n("error.noMicrophoneAudio")
+            case .localeUnsupported(let id): return L10n("error.unsupportedRecognitionLocale", ["id": id])
+            case .recognizerUnavailable: return L10n("error.speechServiceUnavailable")
+            case .onDeviceUnsupported: return L10n("error.onDeviceOnlyUnsupported")
             }
         }
     }

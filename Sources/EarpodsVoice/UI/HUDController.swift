@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import EarpodsCore
 import SwiftUI
 
 @MainActor
@@ -150,7 +151,7 @@ final class HUDController {
     private var panel: NSPanel?
     private var autoHideItem: DispatchWorkItem?
 
-    func showListening(note: String = "正在聆听…") {
+    func showListening(note: String = L10n("hud.listening")) {
         cancelAutoHide()
         model.phase = .listening
         model.statusText = note
@@ -167,7 +168,7 @@ final class HUDController {
         presentPanel()
     }
 
-    func showRecognizing(note: String = "正在识别…") {
+    func showRecognizing(note: String = L10n("hud.recognizing")) {
         cancelAutoHide()
         model.phase = .recognizing
         model.statusText = note
@@ -190,7 +191,7 @@ final class HUDController {
     func showError(_ message: String, autoHideAfter seconds: TimeInterval = 3.2) {
         cancelAutoHide()
         model.phase = .error
-        model.statusText = "识别出错"
+        model.statusText = L10n("hud.errorTitle")
         model.transcriptText = message
         presentPanel()
         scheduleAutoHide(after: seconds)
